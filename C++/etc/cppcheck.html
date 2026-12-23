@@ -202,7 +202,11 @@ int main()
     <p> CUI は次の形式で実行します。 </p>
     <blockquote>$ cppcheck --enable=all ソース [...]</blockquote>
     <p>引数としてチェック対象のソースファイルやファイルのあるフォルダーを指定します。フォルダーの場合は再帰的にチェックします。</p>
-    <p>GUI の結果をみるとわかりやすいと思いますが、 cppcheck の検査項目はカテゴリー分けされています。<strong><em>--enable</em></strong>&nbsp;オプションでそのカテゴリーを指定し、<strong><em>all</em></strong>&nbsp;ですべてのカテゴリーが検査対象となります。<strong><em>--enable</em></strong> を指定していないと検査項目が何もないことになるので、 とりあえず 
+    <p>GUI の結果をみるとわかりやすいと思いますが、 cppcheck の検査項目はカテゴリー分けされています。</p>
+    <p><strong><em>--enable</em></strong>&nbsp;オプションを指定すると、warning、style、performance 
+    などの追加チェックを有効化できます。<strong><em>all</em></strong>&nbsp;ですべてのカテゴリーを追加します。</p>
+    <p><strong><em>--enable</em></strong> を指定していない場合でも、配列の範囲外アクセスやメモリリークなどの重大なバグを検出するための基本的なチェックを実行します。</p>
+    <p>とりあえず 
     <strong><em>all</em></strong> をつけて使い始め、慣れてきたら必要とする検査項目のみに限定してはいかがでしょうか。 </p>
     <p>&nbsp;</p>
     <p>"--enable" オプションで指定できるパラメータは以下の通りです。</p>
@@ -284,7 +288,8 @@ int main()
         <tr>
           <td>--<strong>enable</strong></td>
           <td>
-            <p>検査カテゴリーを指定します</p>
+            <p>検査カテゴリーを指定します。<br>
+            指定していない場合でも、配列の範囲外アクセスやメモリリークなどの重大なバグを検出するための基本的なチェックを実行します。</p>
             <ul>
               <li>all</li>
               <li>warning</li>
@@ -764,6 +769,11 @@ sample_03.cpp:5:11: <span class="auto-style2">style</span>: Same expression on b
 <section>
 	<h2 style="margin-bottom:5px">記載</h2>
 	<table>
+	  <tr>
+	    <td class="td_history_date">2026-12-23</td>
+	    <td class="td_history_separator">-</td>
+	    <td class="td_history">--enable オプション説明を更新</td>
+	  </tr>
 	  <tr>
 	    <td class="td_history_date">2025-09-04</td>
 	    <td class="td_history_separator">-</td>
