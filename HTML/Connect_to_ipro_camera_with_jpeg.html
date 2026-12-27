@@ -1,0 +1,556 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="kinoshita hidetoshi (木下 英俊)">
+  <meta name="description" content="木下英俊が自身のためにプログラムメモを残すことを目的に作成したページです">
+  <!-- キャッシュ無効化 -->
+  <meta http-equiv="Cache-Control" content="no-cache">
+	
+  <!-- タイトル -->
+  <title>i-PRO カメラの映像をブラウザ表示する | Programming Items</title>
+	
+  <!-- ファビコン -->
+  <link rel="shortcut icon" href="../favicon.ico">
+  
+  <!-- CSS -->
+  <!--<link href="https://unpkg.com/ress/dist/ress.min.css" rel="stylesheet">-->
+  <link rel="stylesheet" href="../ress.min.css">
+	<link rel="stylesheet" href="../design.css" type="text/css">
+  
+	<!-- Start for 'google-code-prettify' -->
+	<link href="../prettify/styles/desert.css" rel="stylesheet" type="text/css">
+	<script src="../prettify/prettify.js" type="text/javascript"></script>
+	<!-- End for 'google-code-prettify' -->	
+	
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-V2DZQK54C2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  
+    gtag('config', 'G-V2DZQK54C2');
+  </script>
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+
+  <script>
+    // 見出しのアンカー URL をクリップボードへコピーする。
+    // Clipboard API が使えない環境では、textarea と execCommand に切り替える。
+    function copyHeadingLink(anchor) {
+      const url = new URL(anchor, window.location.href).href;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(() => {
+          alert('見出しへのリンクをコピーしました。');
+        });
+        return;
+      }
+
+      /*
+      const textArea = document.createElement('textarea');
+      textArea.value = url;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      alert('見出しへのリンクをコピーしました。');
+      */
+    }
+  </script>
+  
+</head>
+
+<body onload="prettyPrint();">
+	
+  <h1 class="heading">
+    i-PRO カメラの映像をブラウザ表示する
+    <span class="copy-link" onclick="copyHeadingLink('')" title="このページへのリンクをコピー">🔗</span>
+  </h1>
+  
+  <p>i-PRO カメラと接続して JPEG で映像を取得、ブラウザ画面へ表示するプログラムを作成してみます。 </p>
+  
+  <p>&nbsp;</p>
+  
+  <div class="mokuji">
+    <nav>
+      <h2 id="mokuji" class="heading">
+        <span class="heading-text">目次</span>
+        <span class="copy-link" onclick="copyHeadingLink('#mokuji')" title="この見出しへのリンクをコピー">🔗</span>
+      </h2>
+      
+    	<p><a href="#section-1">システム構成</a></p>
+    	<p><a href="#section-2">Python プログラム</a></p>
+    	<p><a href="#section-3">HTML プログラム</a></p>
+    	<p><a href="#section-4">フォルダ構成</a></p>
+    	<p><a href="#section-5">実行方法</a></p>
+    	<p><a href="#section-6">全体の処理を時系列で整理</a></p>
+    	<p>&nbsp;</p>
+    	<p><a href="#license">ライセンス</a></p>
+    	<p><a href="#reference">参考</a></p>
+    </nav>
+  </div>
+  
+  <p>&nbsp;</p>
+  <hr>
+  <p>&nbsp;</p>
+  
+  <section>
+
+    <h2 id="section-1" class="heading">
+      <span class="heading-text">システム構成</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-1')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <p>i-PROネットワークカメラからJPEG画像を取得し、ブラウザに1FPS（1秒間に1枚）で表示するプログラムは、比較的シンプルに実装できます。</p>
+    <p>おすすめは、"Python 
+    + Flask + HTML + JavaScript" の構成です。カメラの認証処理は Python 側で行い、ブラウザには JPEG 
+    画像だけを送信します。 </p>
+    
+    <pre class="prettyprint lang-cpp" style="width:800px">
+i-PROカメラ
+  192.168.0.10
+      |
+      | HTTP/HTTPS
+      | JPEG取得
+      v
+Python (Flask)
+  localhost:5000
+      |
+      | JPEG画像
+      v
+Webブラウザ
+  HTML + JavaScript
+      |
+      v
+１秒ごとに画像更新</pre>
+
+    <p>&nbsp;</p>
+    <p>使用技術</p>
+    
+    <div>
+      <table class="border-collapse" border="1">
+        <thead class="standard_table">
+          <tr>
+            <th>項目</th>
+            <th>技術</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>カメラ</td>
+          <td>i-PRO ネットワークカメラ</td>
+        </tr>
+        <tr>
+          <td>映像形式</td>
+          <td>JPEG</td>
+        </tr>
+        <tr>
+          <td>通信</td>
+          <td>HTTP/HTTPS</td>
+        </tr>
+        <tr>
+          <td>認証</td>
+          <td>"Digest認証"</td>
+        </tr>
+        <tr>
+          <td>Webサーバー</td>
+          <td>Python Flask</td>
+        </tr>
+        <tr>
+          <td>ブラウザ</td>
+          <td>HTML + JavaScript</td>
+        </tr>
+        <tr>
+          <td>更新頻度</td>
+          <td>1FPS</td>
+        </tr>
+      </table>
+    </div>
+    <p>&nbsp;</p>
+    <p>i-PROは、CGIコマンドによってWebページにカメラ画像を取り込むためのインターフェースを公開しています。</p>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    
+    
+    <h2 id="section-2" class="heading">
+      <span class="heading-text">Python プログラム</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-2')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <div>
+      まず、必要なライブラリをインストールします。<br><br>
+      <pre>pip install flask requests</pre>
+    </div>
+    <p>&nbsp;</p>
+    <p>server.py を作成します。 </p>
+    
+    <pre class="prettyprint linenums:1 lang-py" style="width:800px">
+from flask import Flask, Response, render_template
+import requests
+from requests.auth import HTTPDigestAuth
+
+app = Flask(__name__)
+
+# カメラ設定
+CAMERA_IP = "192.168.0.10"
+USERNAME = "admin"
+PASSWORD = "password"
+
+# JPEG取得URL（機種ごとに確認）
+CAMERA_URL = f"http://{CAMERA_IP}/cgi-bin/camera"
+
+# HTTP接続を再利用
+session = requests.Session()
+session.auth = HTTPDigestAuth(USERNAME, PASSWORD)
+
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/snapshot")
+def snapshot():
+
+    try:
+        response = session.get(
+            CAMERA_URL,
+            timeout=5
+        )
+
+        response.raise_for_status()
+
+        if not response.headers.get(
+            "Content-Type", ""
+        ).lower().startswith("image/jpeg"):
+            return "JPEGではありません", 502
+
+        return Response(
+            response.content,
+            mimetype="image/jpeg",
+            headers={"Cache-Control": "no-store"}
+        )
+
+    except requests.RequestException as e:
+        print(e)
+        return "Camera connection error", 502
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000
+    )</pre>
+    
+    <p>&nbsp;</p>
+    <p>注意： </p>
+    <p><span class="source_code">/cgi-bin/camera</span> 
+    は仮の取得先です。実際のJPEG静止画取得CGIは、使用するi-PROカメラの機種とCGI仕様書で確認する必要があります。上記コードはそのURLがJPEGを返すことを前提としています。 </p>
+    <p>&nbsp;</p>
+    <meta content="text/html; charset=utf-8" http-equiv="Content-Type">
+    <meta content="ja" http-equiv="Content-Language">
+    <div>
+      公式仕様書： 
+      <a href="https://i-pro.com/products_and_solutions/ja/surveillance/learning-and-support/device-integration/cgi-itg-camera" target="_blank">
+      i-PRO CGIコマンドインターフェース仕様書</a></div>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    
+    
+    <h2 id="section-3" class="heading">
+      <span class="heading-text">HTML プログラム</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-3')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <p>templates/index.html を作成します。</p>
+    <p>&nbsp;</p>
+    
+    <pre class="prettyprint linenums:1 lang-html" style="width:800px">
+&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+
+&lt;title&gt;i-PRO Camera Viewer&lt;/title&gt;
+
+&lt;style&gt;
+body {
+    background: #202020;
+    color: white;
+    text-align: center;
+    font-family: Arial;
+}
+
+img {
+    width: 800px;
+    max-width: 95%;
+    border: 1px solid #555;
+}
+&lt;/style&gt;
+
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;h2&gt;i-PRO Camera Viewer (1FPS)&lt;/h2&gt;
+
+&lt;img id="camera" alt="Camera Image"&gt;
+
+&lt;p id="status"&gt;Connecting...&lt;/p&gt;
+
+&lt;script&gt;
+
+const camera = document.getElementById("camera");
+const status = document.getElementById("status");
+
+let loading = false;
+
+function updateImage() {
+
+    if (loading) return;
+    loading = true;
+
+    const image = new Image();
+
+    image.onload = function() {
+        camera.src = image.src;
+        status.textContent = "Updated: " + new Date().toLocaleTimeString();
+        loading = false;
+    };
+
+    image.onerror = function() {
+        status.textContent = "Camera Error";
+        loading = false;
+    };
+
+    image.src = "/snapshot?t=" + Date.now();
+}
+
+// 1秒ごとにJPEG取得
+setInterval(updateImage, 1000);
+
+// 初回取得
+updateImage();
+
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+    
+    <p>&nbsp;</p>
+    <p>この実装では、1秒ごとに取得を試みます。前回の取得が完了していない場合は次の取得をスキップするため、同時リクエストが増え続けることを防げます。</p>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    
+    
+    <h2 id="section-4" class="heading">
+      <span class="heading-text">フォルダ構成</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-4')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <p>下記のフォルダおよびファイル構成で作成しています。</p>
+    <pre>camera_viewer/
+│
+├── server.py
+│
+└── templates/
+    └── index.html</pre>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    
+    
+    <h2 id="section-5" class="heading">
+      <span class="heading-text">実行方法</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-5')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <p>1. Pythonサーバーを起動します。 </p>
+    <pre>python server.py</pre>
+    <p>&nbsp;</p>
+    <p>2. ブラウザで以下にアクセスします。 </p>
+    <pre>http://localhost:5000</pre>
+    <p>&nbsp;</p>
+    <p>正常にカメラからJPEGを取得できれば、1秒ごとに画像が更新されます。 </p>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+    
+    
+    <h2 id="section-6" class="heading">
+      <span class="heading-text">全体の処理を時系列で整理</span>
+      <span class="copy-link" onclick="copyHeadingLink('#section-6')" title="この見出しへのリンクをコピー">🔗</span>
+    </h2>
+    
+    <p>１秒周期の映像更新は、下記の手続きを反復することで行われています。</p>
+    <p>&nbsp;</p>
+    
+    <div>
+      <table class="border-collapse" border="1">
+        <thead class="standard_table">
+          <tr>
+          <th>順番</th>
+          <th>実行場所</th>
+          <th>処理</th>
+          </tr>
+        </thead>
+        <tr>
+          <td>1</td>
+          <td>JavaScript</td>
+          <td><code>updateImage()</code> 実行</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>JavaScript</td>
+          <td><code>new Image()</code></td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td>JavaScript</td>
+          <td><code>onload</code> 登録</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td>JavaScript</td>
+          <td><code>image.src = "/snapshot"</code></td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>ブラウザ</td>
+          <td>FlaskへHTTP GET</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td>Python</td>
+          <td><code>snapshot()</code> 実行</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td>Python</td>
+          <td>i-PROカメラへHTTP GET</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td>i-PROカメラ</td>
+          <td>JPEG画像を返す</td>
+        </tr>
+        <tr>
+          <td>9</td>
+          <td>Python</td>
+          <td>JPEG画像をブラウザへ返す</td>
+        </tr>
+        <tr>
+          <td>10</td>
+          <td>ブラウザ</td>
+          <td>JPEG画像を読み込む</td>
+        </tr>
+        <tr>
+          <td>11</td>
+          <td>JavaScript</td>
+          <td><code>image.onload</code> 実行</td>
+        </tr>
+        <tr>
+          <td>12</td>
+          <td>JavaScript</td>
+          <td><code>camera.src</code> 更新</td>
+        </tr>
+        <tr>
+          <td>13</td>
+          <td>ブラウザ</td>
+          <td>画像表示</td>
+        </tr>
+      </table>
+    </div>
+    <p>&nbsp;</p>
+    <p>&nbsp;</p>
+
+  </section>
+  	
+  <p>&nbsp;</p>
+  <hr>
+  <p>&nbsp;</p>
+
+  <section>
+    <h2 id="license" class="heading">
+      <span class="heading-text">ライセンス</span>
+      <span class="copy-link" onclick="copyHeadingLink('#license')" title="&#12371;&#12398;&#35211;&#20986;&#12375;&#12408;&#12398;&#12522;&#12531;&#12463;&#12434;&#12467;&#12500;&#12540;">
+      🔗</span>
+    </h2>
+
+    <p>本ページの情報は、特記無い限り下記 MIT ライセンスで提供されます。</p>
+    <div class="license">
+      The MIT License (MIT)<br><br>
+      
+      &nbsp; Copyright 2026 Kinoshita Hidetoshi<br><br>
+      
+      Permission is hereby granted, free of charge, to any person obtaining a 
+      copy of this software and associated documentation files (the "Software"), 
+      to deal in the Software without restriction, including without limitation 
+      the rights to use, copy, modify, merge, publish, distribute, sublicense, 
+      and/or sell copies of the Software, and to permit persons to whom the 
+      Software is furnished to do so, subject to the following conditions:<br><br>
+      
+      The above copyright notice and this permission notice shall be included in 
+      all copies or substantial portions of the Software.<br><br>
+      
+      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
+      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, 
+      FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL 
+      THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER 
+      LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING 
+      FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER 
+      DEALINGS IN THE SOFTWARE.
+    </div>
+    <p>&nbsp;</p>
+  </section>
+  
+  <p> &nbsp;</p>
+  
+  <section>
+    <h2 id="reference" class="heading">
+      <span class="heading-text">参考</span>
+      <span class="copy-link" onclick="copyHeadingLink('#reference')" title="&#12371;&#12398;&#35211;&#20986;&#12375;&#12408;&#12398;&#12522;&#12531;&#12463;&#12434;&#12467;&#12500;&#12540;">
+      🔗</span>
+    </h2>
+
+  	<ul>
+  		<li>(例) http://www.****.com</li>
+  	</ul>
+  </section>
+  
+  <p>&nbsp;</p>
+  <hr>
+  <p>&nbsp;</p>
+  
+  <section>
+    <h2 id="history" class="heading">
+      <span class="heading-text">変更履歴</span>
+      <span class="copy-link" onclick="copyHeadingLink('#history')" title="&#12371;&#12398;&#35211;&#20986;&#12375;&#12408;&#12398;&#12522;&#12531;&#12463;&#12434;&#12467;&#12500;&#12540;">
+      🔗</span>
+    </h2>
+
+  	<table>
+  	  <tr>
+  	    <td class="td_history_date">2026-12-27</td>
+  	    <td class="td_history_separator">-</td>
+  	    <td class="td_history">新規作成 </td>
+  	  </tr>
+  	</table>
+  </section>
+  
+  <p>&nbsp;</p>
+  
+  <section>
+    <p><a href="../index.html" target="_parent">Programming Items トップページ</a></p>
+    <p><a href="../privacy_policy.html">プライバシーポリシー</a></p>
+  </section>
+  
+  <p>&nbsp;</p>
+  
+  <footer>
+  	<p><small>© 2026 Kinoshita Hidetoshi (木下英俊)</small></p>
+  </footer>
+  
+</body>
+</html>
