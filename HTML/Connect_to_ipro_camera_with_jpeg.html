@@ -153,7 +153,7 @@ Webブラウザ
         </tr>
         <tr>
           <td>認証</td>
-          <td>"Digest認証"</td>
+          <td>Digest認証</td>
         </tr>
         <tr>
           <td>Webサーバー</td>
@@ -180,10 +180,9 @@ Webブラウザ
       <span class="copy-link" onclick="copyHeadingLink('#section-2')" title="この見出しへのリンクをコピー">🔗</span>
     </h2>
     
-    <div>
-      まず、必要なライブラリをインストールします。<br><br>
-      <pre>pip install flask requests</pre>
-    </div>
+    まず、必要なライブラリをインストールします。<br><br>
+    <pre style="width:800px">pip install flask requests</pre>
+    
     <p>&nbsp;</p>
     <p>server.py を作成します。 </p>
     
@@ -272,70 +271,65 @@ if __name__ == "__main__":
 &lt;!DOCTYPE html&gt;
 &lt;html lang="ja"&gt;
 &lt;head&gt;
-&lt;meta charset="UTF-8"&gt;
+  &lt;meta charset="UTF-8"&gt;
 
-&lt;title&gt;i-PRO Camera Viewer&lt;/title&gt;
+  &lt;title&gt;i-PRO Camera Viewer&lt;/title&gt;
 
-&lt;style&gt;
-body {
-    background: #202020;
-    color: white;
-    text-align: center;
-    font-family: Arial;
-}
+  &lt;style&gt;
+    body {
+      background: #202020;
+      color: white;
+      text-align: center;
+      font-family: Arial;
+    }
 
-img {
-    width: 800px;
-    max-width: 95%;
-    border: 1px solid #555;
-}
-&lt;/style&gt;
+    img {
+      width: 800px;
+      max-width: 95%;
+      border: 1px solid #555;
+    }
+  &lt;/style&gt;
 
 &lt;/head&gt;
 
 &lt;body&gt;
+  &lt;h2&gt;i-PRO Camera Viewer (1FPS)&lt;/h2&gt;
+  &lt;img id="camera" alt="Camera Image"&gt;
+  &lt;p id="status"&gt;Connecting...&lt;/p&gt;
 
-&lt;h2&gt;i-PRO Camera Viewer (1FPS)&lt;/h2&gt;
+  &lt;script&gt;
+    const camera = document.getElementById("camera");
+    const status = document.getElementById("status");
 
-&lt;img id="camera" alt="Camera Image"&gt;
+    let loading = false;
 
-&lt;p id="status"&gt;Connecting...&lt;/p&gt;
+    function updateImage() {
+      if (loading) return;
+      loading = true;
 
-&lt;script&gt;
+      const image = new Image();
 
-const camera = document.getElementById("camera");
-const status = document.getElementById("status");
-
-let loading = false;
-
-function updateImage() {
-
-    if (loading) return;
-    loading = true;
-
-    const image = new Image();
-
-    image.onload = function() {
+      image.onload = function() {
         camera.src = image.src;
         status.textContent = "Updated: " + new Date().toLocaleTimeString();
         loading = false;
-    };
+      };
 
-    image.onerror = function() {
+      image.onerror = function() {
         status.textContent = "Camera Error";
         loading = false;
-    };
+      };
 
-    image.src = "/snapshot?t=" + Date.now();
-}
+      image.src = "/snapshot?t=" + Date.now();
+    }
 
-// 1秒ごとにJPEG取得
-setInterval(updateImage, 1000);
+    // 1秒ごとにJPEG取得
+    setInterval(updateImage, 1000);
 
-// 初回取得
-updateImage();
+    // 初回取得
+    updateImage();
 
-&lt;/script&gt;
+  &lt;/script&gt;
 
 &lt;/body&gt;
 &lt;/html&gt;</pre>
@@ -352,12 +346,15 @@ updateImage();
     </h2>
     
     <p>下記のフォルダおよびファイル構成で作成しています。</p>
-    <pre>camera_viewer/
+    
+    <pre  style="width:800px">
+camera_viewer/
 │
 ├── server.py
 │
 └── templates/
     └── index.html</pre>
+    
     <p>&nbsp;</p>
     <p>&nbsp;</p>
     
