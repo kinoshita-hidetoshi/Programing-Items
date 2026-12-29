@@ -156,6 +156,9 @@
 
       // 毎フレーム時に実行されるアニメーションループ関数
       function renderScene() {
+        // 次のフレームを要求
+        requestAnimationFrame(renderScene);
+        
         // ボックスをY軸中心に回転させる
         box.rotation.y += 0.01;
         // シーンをカメラの視点から描画
@@ -338,6 +341,9 @@
 
       // 毎フレーム時に実行されるアニメーションループ関数
       function renderScene() {
+        // 次のフレームを要求
+        requestAnimationFrame(renderScene);
+
         // ボックスをY軸中心に回転させる
         box.rotation.y += 0.01;
         // シーンをカメラの視点から描画
@@ -563,6 +569,11 @@
   <section>
   	<h2 style="margin-bottom:5px">変更履歴</h2>
   	<table>
+  	  <tr>
+  	    <td class="td_history_date">2026-12-29</td>
+  	    <td class="td_history_separator">-</td>
+  	    <td class="td_history">「<a href="#1._簡単な_three.js_サンプルを試そう">1. 簡単な_three.js サンプルを試そう</a>」の誤記修正</td>
+  	  </tr>
   	  <tr>
   	    <td class="td_history_date">2026-09-06</td>
   	    <td class="td_history_separator">-</td>
